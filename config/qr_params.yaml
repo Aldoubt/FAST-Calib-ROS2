@@ -49,8 +49,8 @@ fast_calib:
 
     # Input
     lidar_topic: "/livox/lidar" # /ouster/points /livox/lidar
-    bag_path: "/modify/path/FAST-Calib-ROS2/calib_data/mid360_11"
-    image_path: "/modify/path/FAST-Calib-ROS2/calib_data/mid360_11/11.png"
+    bag_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/calib_data/mid360_11"
+    image_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/calib_data/mid360_11/11.png"
 
     # Output
-    output_path: "/modify/path/FAST-Calib-ROS2/output"
+    output_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/output"

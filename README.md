@@ -7,8 +7,12 @@
 ### 启动节点
 ```bash
 ros2 launch fast_calib calib.launch.py
-```
 
+```
+修改了对应的启动方式更新 
+~/fastlivo2_platform/tools/run_fast_calib.sh
+
+```
 
 # FAST-Calib
 FAST-Calib is an automatic target-based extrinsic calibration tool for LiDAR-camera systems (eg., [FAST-LIVO2](https://github.com/hku-mars/FAST-LIVO2)). 
