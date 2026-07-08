@@ -2,14 +2,22 @@ fast_calib:
   ros__parameters:
     # Camera intrinsics  
     # mid360
-    fx: 522.123514287681
-    fy: 522.275153384482
-    cx: 773.466430504725
-    cy: 534.053165700174
-    k1: 0.00324949759262203
-    k2: -0.0171040538369167
-    p1: 0.000669657443377146
-    p2: -0.000350205468789575
+    # fx: 522.123514287681
+    # fy: 522.275153384482
+    # cx: 773.466430504725
+    # cy: 534.053165700174
+    # k1: 0.00324949759262203
+    # k2: -0.0171040538369167
+    # p1: 0.000669657443377146
+    # p2: -0.000350205468789575
+    fx: 1777.501822
+    fy: 1777.952602
+    cx: 1193.041580
+    cy: 1030.988398
+    k1: -0.085002
+    k2: 0.095734
+    p1: -0.000036
+    p2: -0.000588
 
     # avia
     # fx: 1215.31801774424
@@ -32,7 +40,7 @@ fast_calib:
     # p2: -0.000201478932371979
 
     # Calibration target parameters
-    marker_size: 0.20 # ArUco marker size (our test data uses 0.16m; adjust to match your marker size)
+    marker_size: 0.16 # ArUco marker size (our test data uses 0.16m; adjust to match your marker size)
     delta_width_qr_center: 0.55 # Half the distance between the centers of two markers in the horizontal direction 
     delta_height_qr_center: 0.35 # Half the distance between the centers of two markers in the vertical direction
     delta_width_circles: 0.5 # Distance between the centers of two circles in the horizontal direction
@@ -40,17 +48,21 @@ fast_calib:
     circle_radius: 0.12 # Radius of the circle 
 
     # Distance filter
-    x_min: 1.5
-    x_max: 3.0
-    y_min: -1.5
-    y_max: 2.0
-    z_min: -0.5 # avia and mid360: -0.5 ouster: -0.8
-    z_max: 2.0
+    x_min: 1.242
+    x_max: 2.170
+    y_min: -1.084
+    y_max: 0.728
+    z_min: 0.713
+    z_max: 1.979
+
+
 
     # Input
     lidar_topic: "/livox/lidar" # /ouster/points /livox/lidar
-    bag_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/calib_data/mid360_11"
-    image_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/calib_data/mid360_11/11.png"
+    bag_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/calib_data/lidar_hik_20260708_150830"
+    
+    image_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/calib_data/lidar_hik_20260708_150830/image.png"
+
 
     # Output
     output_path: "/home/jetson/fastlivo2_platform/tools/FAST-Calib-ROS2/output"

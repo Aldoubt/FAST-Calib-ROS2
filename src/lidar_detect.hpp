@@ -24,6 +24,8 @@ which is included as part of this source code package.
 #include <pcl/io/ply_io.h>
 #include "common_lib.h"
 
+#include <cmath>
+
 class LidarDetect
 {
 private:
@@ -215,22 +217,43 @@ public:
             seg.setInputCloud(cluster);
             seg.segment(*inliers, *coefficients);
 
-            if (inliers->indices.size() > 0)
+            if (!inliers->indices.empty() && coefficients->values.size() >= 3)
             {
-                // 计算拟合误差
-                double error = 0.0;
+                const double fitted_radius = coefficients->values[2];
+                double fit_residual = 0.0;
+                double nominal_radius_error = 0.0;
+
                 for (const auto &idx : inliers->indices)
                 {
-                    double dx = cluster->points[idx].x - coefficients->values[0];
-                    double dy = cluster->points[idx].y - coefficients->values[1];
-                    double distance = sqrt(dx * dx + dy * dy) - circle_radius_; // 距离误差
-                    error += abs(distance);
+                    const double dx = cluster->points[idx].x - coefficients->values[0];
+                    const double dy = cluster->points[idx].y - coefficients->values[1];
+                    const double measured_radius = std::sqrt(dx * dx + dy * dy);
+
+                    fit_residual += std::abs(measured_radius - fitted_radius);
+                    nominal_radius_error += std::abs(measured_radius - circle_radius_);
                 }
-                error /= inliers->indices.size();
+
+                const auto inlier_count = inliers->indices.size();
+                fit_residual /= inlier_count;
+                nominal_radius_error /= inlier_count;
 
                 // 如果拟合误差较小，则认为是一个圆洞
-                std::cout << "inliers->indices.size() " << inliers->indices.size() << " " << error << std::endl;
-                if (error < 0.02)
+                std::cout
+                    << "[CircleFit]"
+                    << " inliers=" << inlier_count
+                    << " fitted_radius=" << fitted_radius
+                    << " expected_radius=" << circle_radius_
+                    << " radius_delta="
+                    << std::abs(fitted_radius - circle_radius_)
+                    << " fit_residual=" << fit_residual
+                    << " nominal_error=" << nominal_radius_error
+                    << std::endl;
+
+                const bool fit_valid =
+                    fit_residual < 0.01 &&
+                    inliers->indices.size() >= 100;
+
+                if (fit_valid)
                 {
                     // 将恢复后的圆心坐标添加到点云中
                     pcl::PointXYZ center_point;
@@ -249,6 +272,42 @@ public:
                     center_point_origin.z = original_point.z();
                     center_cloud->points.push_back(center_point_origin);
                 }
+            }
+        }
+
+        std::cout << "\n[LiDAR Circle Centers]" << std::endl;
+
+        for (std::size_t i = 0; i < center_cloud->size(); ++i)
+        {
+            const auto &p = center_cloud->points[i];
+
+            std::cout
+                << "center[" << i << "] = "
+                << p.x << ", "
+                << p.y << ", "
+                << p.z << std::endl;
+        }
+
+        std::cout << "\n[Pairwise Center Distances]" << std::endl;
+
+        for (std::size_t i = 0; i < center_cloud->size(); ++i)
+        {
+            for (std::size_t j = i + 1; j < center_cloud->size(); ++j)
+            {
+                const auto &p1 = center_cloud->points[i];
+                const auto &p2 = center_cloud->points[j];
+
+                const double dx = p1.x - p2.x;
+                const double dy = p1.y - p2.y;
+                const double dz = p1.z - p2.z;
+
+                const double distance =
+                    std::sqrt(dx * dx + dy * dy + dz * dz);
+
+                std::cout
+                    << "distance[" << i << "][" << j << "] = "
+                    << distance << " m"
+                    << std::endl;
             }
         }
     }
